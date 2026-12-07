@@ -1,0 +1,26 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>PumpFun live feed</title>
+<h1>PumpFun live feed</h1>
+<ul id="feed"></ul>
+<script>
+  // Start the server first, then open this file in a browser.
+  const source = new EventSource('http://127.0.0.1:8080/stream')
+  const add = text => {
+    const li = document.createElement('li')
+    li.textContent = text // token names are untrusted, so never use innerHTML here
+    document.getElementById('feed').prepend(li)
+  }
+  source.addEventListener('launch', e => {
+    const t = JSON.parse(e.data)
+    add(`New: ${t.symbol} (${t.name}) ${t.mint}`)
+  })
+  source.addEventListener('graduation', e => {
+    const t = JSON.parse(e.data)
+    add(`Graduated: ${t.mint} to pool ${t.pool}`)
+  })
+  source.addEventListener('trade', e => {
+    const t = JSON.parse(e.data)
+    add(`${t.side} ${t.sol_amount} SOL of ${t.mint}`)
+  })
+</script>
